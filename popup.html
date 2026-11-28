@@ -5,7 +5,6 @@
     <style>
         body {
             width: 300px;
-            height: 200px;
             padding: 20px;
             font-family: Arial, sans-serif;
         }
@@ -54,6 +53,42 @@
         .input-group input {
             flex: 1;
         }
+        .duration {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .input-group .duration input {
+            flex: none;
+            width: 64px;
+        }
+        /* 見出しを1行目に、5つのボタンを2行目に等幅で並べる */
+        .presets {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+        }
+        .presets-label {
+            grid-column: 1 / -1;
+            font-size: 12px;
+            color: #666;
+        }
+        .presets button {
+            padding: 4px 0;
+            background-color: #fff;
+            color: #2e7d32;
+            border: 1px solid #4CAF50;
+            font-size: 13px;
+        }
+        .presets button:hover {
+            background-color: #e8f5e9;
+        }
+        .presets button:disabled {
+            background-color: #fff;
+            color: #aaa;
+            border-color: #ccc;
+        }
         button:disabled {
             background-color: #ccc;
             cursor: not-allowed;
@@ -72,10 +107,23 @@
             </select>
         </div>
         <div class="input-group">
-            <label for="timeInput">時間:</label>
-            <input type="time" id="timeInput" value="00:05" step="1">
+            <label for="minutesInput">時間:</label>
+            <div class="duration">
+                <input type="number" id="minutesInput" min="0" max="600" value="5" inputmode="numeric">
+                <span>分</span>
+                <input type="number" id="secondsInput" min="0" max="59" value="0" inputmode="numeric" aria-label="秒">
+                <span>秒</span>
+            </div>
         </div>
         <button id="startTimer">タイマー開始</button>
+        <div class="presets" role="group" aria-label="すぐに開始">
+            <span class="presets-label">すぐに開始:</span>
+            <button data-minutes="3">3分</button>
+            <button data-minutes="5">5分</button>
+            <button data-minutes="10">10分</button>
+            <button data-minutes="15">15分</button>
+            <button data-minutes="30">30分</button>
+        </div>
         <button id="stopTimer" disabled>タイマー停止</button>
         <div class="status" id="status">タイマーを設定してください</div>
     </div>
