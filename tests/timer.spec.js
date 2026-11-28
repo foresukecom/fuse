@@ -107,3 +107,26 @@ test('完了メッセージが目的地アイコンや導火線と重ならな�
   expect(target.x + target.width).toBeLessThanOrEqual(display.x);
   expect(line.x + line.width).toBeLessThanOrEqual(target.x);
 });
+
+test('スライドを全画面表示にしても、タイマーが手前に表示される', async ({ context, popup }) => {
+  const page = await openPage(context);
+  await startTimer(popup, '00:01:00');
+  await page.bringToFront();
+  await expect(timerHost(page)).toHaveCount(1);
+
+  // タイマー表示の中央にある要素が、タイマー自身かどうか
+  const timerIsOnTop = () => page.evaluate(() => {
+    const host = document.querySelector('fuse-timer');
+    const rect = host.shadowRoot.querySelector('.display').getBoundingClientRect();
+    return document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2) === host;
+  });
+
+  await page.locator('#fullscreen').click();
+  await expect.poll(() => page.evaluate(() => Boolean(document.fullscreenElement))).toBe(true);
+  await expect.poll(timerIsOnTop).toBe(true);
+
+  // 全画面を終えたら元の場所に戻り、引き続き表示される
+  await page.evaluate(() => document.exitFullscreen());
+  await expect.poll(() => page.evaluate(() => document.querySelector('fuse-timer').parentElement === document.body)).toBe(true);
+  await expect.poll(timerIsOnTop).toBe(true);
+});

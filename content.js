@@ -158,6 +158,18 @@ function createIconElement(iconConfig, size) {
     return element;
 }
 
+// 全画面表示中の要素はページのどの要素よりも手前に出るため、タイマーはその中に置く。
+// 子要素を表示できない要素（動画など）が全画面のときは、通常どおり body に置く
+const ELEMENTS_WITHOUT_CHILDREN = ['VIDEO', 'IFRAME', 'CANVAS', 'IMG', 'EMBED', 'OBJECT'];
+
+function timerParent() {
+    const fullscreen = document.fullscreenElement;
+    if (fullscreen && !ELEMENTS_WITHOUT_CHILDREN.includes(fullscreen.tagName)) {
+        return fullscreen;
+    }
+    return document.body || document.documentElement;
+}
+
 function createTimerUi(theme) {
     const host = document.createElement('fuse-timer');
     host.style.cssText = `
@@ -218,7 +230,7 @@ function createTimerUi(theme) {
 
     container.append(fuseLine, burnedLine, movingIcon, end);
     shadow.append(style, container);
-    (document.body || document.documentElement).appendChild(host);
+    timerParent().appendChild(host);
 
     return {host, container, fuseLine, burnedLine, movingIcon, end, targetIcon, displayText, theme, completed: false};
 }
@@ -325,6 +337,14 @@ function render() {
         tickInterval = setInterval(render, 1000);
     }
 }
+
+// 全画面表示の開始・終了に合わせて、タイマーを置く場所を移す
+document.addEventListener('fullscreenchange', () => {
+    if (ui) {
+        timerParent().appendChild(ui.host);
+        layoutFuseLine();
+    }
+});
 
 chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName === 'local' && changes.timerState) {
